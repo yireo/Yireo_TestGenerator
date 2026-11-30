@@ -8,10 +8,16 @@ use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
 use ReflectionClass;
 use ReflectionParameter;
 use Yireo\TestGenerator\Generator\PhpGenerator;
+use Yireo\TestGenerator\Generator\TestCodeGenerator;
 use Yireo\TestGenerator\Model\ClassStub;
 
 class ObjectInstantiation
 {
+    public function __construct(
+        private TestCodeGenerator $testCodeGenerator
+    ) {
+    }
+
     public function create(PhpGenerator $phpGenerator, ClassStub $classStub): string
     {
         if ($this->instantiateClassViaGetObject($classStub)) {
@@ -80,25 +86,9 @@ EOF;
         ReflectionParameter $reflectionParameter,
     ): string {
         $parameterName = $reflectionParameter->getName();
-        $parameterType = $reflectionParameter->getType();
-        if (!$parameterType) {
-            return "\$$parameterName = null;\n";
-        }
+        $value = $this->testCodeGenerator->getArgument($phpGenerator, $reflectionParameter);
 
-        $parameterClass = '\\'.$parameterType->getName();
-        if (false === interface_exists($parameterClass) && false === class_exists($parameterClass)) {
-            return "\$$parameterName = (\$parameterType) null;\n";
-        }
-
-        $parameterClassName = basename(str_replace('\\', '/', $parameterClass));
-        $parameterClassReflection = new ReflectionClass($parameterClass);
-        $phpGenerator->addUse($parameterClass);
-
-        if ($parameterClassReflection->isFinal()) {
-            return "\$$parameterName = new $parameterClassName;\n";
-        }
-
-        return "\$$parameterName = \$this->createMock({$parameterClassName}::class);\n";
+        return "\$$parameterName = $value;\n";
     }
 
     private function instantiateClassViaGetObject(ClassStub $classStub): bool

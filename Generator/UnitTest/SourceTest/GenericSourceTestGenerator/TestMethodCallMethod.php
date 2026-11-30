@@ -3,20 +3,22 @@
 namespace Yireo\TestGenerator\Generator\UnitTest\SourceTest\GenericSourceTestGenerator;
 
 use ReflectionMethod;
+use Yireo\TestGenerator\Generator\PhpGenerator;
+use Yireo\TestGenerator\Generator\TestCodeGenerator;
 use Yireo\TestGenerator\Model\ClassStub;
 
 class TestMethodCallMethod
 {
-    public function get(ClassStub $classStub, ReflectionMethod $reflectionMethod): string
-    {
-        $className = $classStub->getClassName();
-        $variableName = lcfirst($className);
+    public function __construct(
+        private TestCodeGenerator $testCodeGenerator
+    ) {
+    }
 
-        return <<<EOF
-\$expected = '';
-\${$variableName} = \$this->getInstance();
-\$actual = \${$variableName}->{$reflectionMethod->getName()}();
-\$this->assertInstanceOf(\$expected, \$actual);
-EOF;
+    public function get(
+        PhpGenerator $phpGenerator,
+        ClassStub $classStub,
+        ReflectionMethod $reflectionMethod
+    ): string {
+        return $this->testCodeGenerator->getMethodCallBody($phpGenerator, $classStub, $reflectionMethod);
     }
 }

@@ -63,7 +63,7 @@ class GenericSourceTestGenerator extends AbstractSourceTestGenerator
 
             $phpGenerator->addClassMethod(
                 'test'.ucfirst($reflectionMethod->getName()),
-                $this->testMethodCallMethod->get($classStub, $reflectionMethod)
+                $this->testMethodCallMethod->get($phpGenerator, $classStub, $reflectionMethod)
             );
         }
     }
