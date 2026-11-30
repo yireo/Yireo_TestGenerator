@@ -113,4 +113,16 @@ class PhpGeneratorTest extends TestCase
 
         $this->assertStringContainsString('class Dummy', $phpGenerator->output());
     }
+
+    public function testGenerate(): void
+    {
+        $writer = $this->createMock(WriteInterface::class);
+        $writer->expects($this->once())
+            ->method('writeFile')
+            ->with('Test/Unit/DummyTest.php', $this->stringContains('class Dummy'));
+
+        $phpGenerator = (new PhpGeneratorStubFactory())->create('Dummy', __NAMESPACE__, $writer);
+
+        $this->assertTrue($phpGenerator->generate('Test/Unit/DummyTest.php'));
+    }
 }

@@ -134,6 +134,17 @@ class ModuleContextTest extends TestCase
         $this->assertEquals($testPath, $moduleContext->getTestPath());
     }
 
+    public function testGetNamespace(): void
+    {
+        $moduleContext = new ModuleContext(
+            $this->createMock(ComponentRegistrar::class),
+            $this->createMock(Filesystem::class),
+            'Vendor_Module'
+        );
+
+        $this->assertSame('Vendor\\Module', $moduleContext->getNamespace());
+    }
+
     public function testGetTestNamespace(): void
     {
         $componentRegistrar = $this->createMock(ComponentRegistrar::class);
