@@ -49,24 +49,46 @@ class ConfigSectionTest extends AbstractBackendController
 
     public function testSavingApiKeyStoresItEncrypted(): void
     {
-        $this->getRequest()->setMethod(HttpRequest::METHOD_POST)->setPostValue([
-            'groups' => [
-                'general' => [
-                    'fields' => [
-                        'openai_enabled' => ['value' => '1'],
-                        'openai_api_key' => ['value' => 'sk-saved-from-admin'],
-                        'openai_model' => ['value' => 'gpt-admin'],
-                    ],
-                ],
-            ],
-        ]);
-        $this->dispatch(self::SAVE_URI);
+        $this->postSection('sk-saved-from-admin');
 
         try {
             $this->assertSavedValues();
+
+            $this->resetRequest();
+            $this->postSection('******');
+            $this->assertRedirect();
+            $encryptor = $this->_objectManager->get(EncryptorInterface::class);
+            $apiKey = $this->getRawValue('yireo_test_generator/general/openai_api_key');
+            $this->assertSame('sk-saved-from-admin', $encryptor->decrypt($apiKey));
         } finally {
             $writer = $this->_objectManager->get(WriterInterface::class);
             foreach (['openai_enabled', 'openai_api_key', 'openai_model'] as $field) {
+                $writer->delete('yireo_test_generator/general/'.$field);
+            }
+
+            $this->_objectManager->get(ReinitableConfigInterface::class)->reinit();
+        }
+    }
+
+    public function testSectionDoesNotRenderDecryptedApiKeys(): void
+    {
+        $encryptor = $this->_objectManager->get(EncryptorInterface::class);
+        $writer = $this->_objectManager->get(WriterInterface::class);
+        $writer->save('yireo_test_generator/general/openai_enabled', '1');
+        $writer->save('yireo_test_generator/general/openai_api_key', $encryptor->encrypt('sk-openai-hidden'));
+        $writer->save('yireo_test_generator/general/anthropic_enabled', '1');
+        $writer->save('yireo_test_generator/general/anthropic_api_key', $encryptor->encrypt('sk-ant-hidden'));
+        $this->_objectManager->get(ReinitableConfigInterface::class)->reinit();
+
+        try {
+            $this->dispatch($this->uri);
+            $body = (string)$this->getResponse()->getBody();
+            $this->assertStringContainsString('id="yireo_test_generator_general_openai_api_key"', $body);
+            $this->assertStringContainsString('id="yireo_test_generator_general_anthropic_api_key"', $body);
+            $this->assertStringNotContainsString('sk-openai-hidden', $body);
+            $this->assertStringNotContainsString('sk-ant-hidden', $body);
+        } finally {
+            foreach (['openai_enabled', 'openai_api_key', 'anthropic_enabled', 'anthropic_api_key'] as $field) {
                 $writer->delete('yireo_test_generator/general/'.$field);
             }
 
@@ -87,6 +109,22 @@ class ConfigSectionTest extends AbstractBackendController
             'yireo_test_generator_general_openai_api_key',
             (string)$this->getResponse()->getBody()
         );
+    }
+
+    private function postSection(string $apiKey): void
+    {
+        $this->getRequest()->setMethod(HttpRequest::METHOD_POST)->setPostValue([
+            'groups' => [
+                'general' => [
+                    'fields' => [
+                        'openai_enabled' => ['value' => '1'],
+                        'openai_api_key' => ['value' => $apiKey],
+                        'openai_model' => ['value' => 'gpt-admin'],
+                    ],
+                ],
+            ],
+        ]);
+        $this->dispatch(self::SAVE_URI);
     }
 
     private function assertSavedValues(): void

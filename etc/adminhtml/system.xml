@@ -23,7 +23,7 @@
                 </field>
                 <field id="openai_api_key"
                        translate="label"
-                       type="password"
+                       type="obscure"
                        sortOrder="1"
                        showInDefault="1"
                        showInWebsite="0"
@@ -61,7 +61,7 @@
                 </field>
                 <field id="anthropic_api_key"
                        translate="label"
-                       type="password"
+                       type="obscure"
                        sortOrder="1"
                        showInDefault="1"
                        showInWebsite="0"
