@@ -35,7 +35,17 @@ class ClassStub
 
     public function getRelativeNamespace(): string
     {
-        return str_replace($this->getModuleClassPrefix().'\\', '', $this->getNamespace());
+        $namespace = $this->getNamespace();
+        $prefix = $this->getModuleClassPrefix();
+        if ($namespace === $prefix) {
+            return '';
+        }
+
+        if (str_starts_with($namespace, $prefix.'\\')) {
+            return substr($namespace, strlen($prefix) + 1);
+        }
+
+        return $namespace;
     }
 
     public function getClassName(): string
@@ -52,7 +62,7 @@ class ClassStub
 
     public function getRelativePath(): string
     {
-        $path = $this->getRelativeNamespace().'/'.$this->getClassName().'.php';
+        $path = ltrim($this->getRelativeNamespace().'/'.$this->getClassName().'.php', '/');
 
         return str_replace('\\', '/', $path);
     }

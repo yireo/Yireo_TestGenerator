@@ -68,6 +68,19 @@ class ClassStubFactoryTest extends TestCase
         $this->assertEquals('Test\\Integration\\Model', $testClassStub->getRelativeNamespace());
     }
 
+    public function testCreateTestForClassInModuleRootNamespace()
+    {
+        $classStub = $this->factory()->create('Yireo_Foobar', 'Yireo\Foobar\Example');
+
+        $testClassStub = $this->factory()->createTest($classStub, 'unit');
+        $this->assertSame('Yireo\Foobar\Test\Unit\ExampleTest', $testClassStub->getFullQualifiedClassName());
+        $this->assertSame('Test/Unit/ExampleTest.php', $testClassStub->getRelativePath());
+
+        $testClassStub = $this->factory()->createTest($classStub);
+        $this->assertSame('Yireo\Foobar\Test\Integration\ExampleTest', $testClassStub->getFullQualifiedClassName());
+        $this->assertSame('Test/Integration/ExampleTest.php', $testClassStub->getRelativePath());
+    }
+
     private function factory(): ClassStubFactory
     {
         $objectManager = new ObjectManagerStub();

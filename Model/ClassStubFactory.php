@@ -22,10 +22,13 @@ class ClassStubFactory
     public function createTest(ClassStub $original, string $type = 'Integration')
     {
         $type = ucfirst($type);
-        $testClass = $original->getModuleClassPrefix()
-            .'\\Test\\'.$type
-            .'\\'.$original->getRelativeNamespace()
-            .'\\'.$original->getClassName().'Test';
+        $testClass = implode('\\', array_filter([
+            $original->getModuleClassPrefix(),
+            'Test',
+            $type,
+            $original->getRelativeNamespace(),
+            $original->getClassName().'Test',
+        ], fn (string $part) => $part !== ''));
 
         return $this->create(
             $original->getModuleName(),
