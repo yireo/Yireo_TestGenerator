@@ -84,6 +84,31 @@ class GenerateCommandTest extends TestCase
         $this->assertEquals(2, $result);
     }
 
+    public function testExecuteWithUnregisteredModuleName(): void
+    {
+        $integrationTestGenerator = $this->createMock(IntegrationTestGenerator::class);
+        $unitTestGenerator = $this->createMock(UnitTestGenerator::class);
+        $componentRegistrar = $this->createMock(ComponentRegistrar::class);
+        $componentRegistrar->method('getPath')->willReturn(null);
+        $appState = $this->createMock(AppState::class);
+
+        $command = new GenerateCommand(
+            $integrationTestGenerator,
+            $unitTestGenerator,
+            $componentRegistrar,
+            $appState
+        );
+
+        $input = $this->createMock(InputInterface::class);
+        $input->method('getArgument')->with('moduleName')->willReturn('Vendor_Module');
+
+        $output = $this->createMock(OutputInterface::class);
+        $output->expects($this->once())->method('writeln')->with('<error>Module name is not registered</error>');
+
+        $result = $command->run($input, $output);
+        $this->assertEquals(2, $result);
+    }
+
     public function testExecuteWithInvalidType(): void
     {
         $integrationTestGenerator = $this->createMock(IntegrationTestGenerator::class);

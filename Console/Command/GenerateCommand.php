@@ -68,8 +68,8 @@ class GenerateCommand extends Command
             return Command::INVALID;
         }
 
-        $path = $this->componentRegistrar->getPath(ComponentRegistrar::MODULE, $moduleName);
-        if (false === is_dir($path)) {
+        $path = (string)$this->componentRegistrar->getPath(ComponentRegistrar::MODULE, $moduleName);
+        if ($path === '' || false === is_dir($path)) {
             $output->writeln('<error>Module name is not registered</error>');
             return Command::INVALID;
         }
