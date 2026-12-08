@@ -46,8 +46,8 @@
         }
     ],
     "tests": {
-        "unit": 105,
-        "integration": 0,
+        "unit": 133,
+        "integration": 26,
         "functional": 0
     },
     "module_name": "Yireo_TestGenerator",
