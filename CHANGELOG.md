@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.7] - 08 December 2026
+### Fixed
+- Stored OpenAI and Anthropic API keys were rendered decrypted into the admin configuration page source; they are now masked and kept when the placeholder is saved again
+- Generated test skeletons contained invalid PHP for scalar constructor parameters, caused a fatal error for union types, always failed on `assertInstanceOf('')` and called methods with required parameters without arguments
+- Classes directly in the module root namespace got a wrong test class name (e.g. `Vendor\Module\Test\Unit\Vendor\Module\FooTest`) and a wrong source path
+- The command threw a TypeError for unregistered modules instead of showing an error
+
 ## [0.0.6] - 26 November 2026
 ### Added
 - PHP 8.5 support
