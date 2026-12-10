@@ -81,8 +81,8 @@ final class DiConfigTest extends TestCase
         $this->assertInstanceOf(GenericSourceTestGenerator::class, $listing->selectGenerator($classStub, true));
     }
 
-    #[ConfigFixture('yireo_test_generator/general/openai_enabled', '1')]
-    #[ConfigFixture('yireo_test_generator/general/openai_api_key', 'sk-integration-test')]
+    #[ConfigFixture('yireo_test_generator/general/openai_enabled', '1', 'store', 'default')]
+    #[ConfigFixture('yireo_test_generator/general/openai_api_key', 'sk-integration-test', 'store', 'default')]
     public function testUnitGeneratorSelectionWithOpenAi(): void
     {
         $listing = $this->om()->create(UnitSourceTestGeneratorListing::class);
@@ -92,9 +92,9 @@ final class DiConfigTest extends TestCase
         $this->assertInstanceOf(OpenAiTestGenerator::class, $listing->selectGenerator($classStub, true));
     }
 
-    #[ConfigFixture('yireo_test_generator/general/openai_enabled', '0')]
-    #[ConfigFixture('yireo_test_generator/general/anthropic_enabled', '1')]
-    #[ConfigFixture('yireo_test_generator/general/anthropic_api_key', 'sk-ant-integration-test')]
+    #[ConfigFixture('yireo_test_generator/general/openai_enabled', '0', 'store', 'default')]
+    #[ConfigFixture('yireo_test_generator/general/anthropic_enabled', '1', 'store', 'default')]
+    #[ConfigFixture('yireo_test_generator/general/anthropic_api_key', 'sk-ant-integration-test', 'store', 'default')]
     public function testUnitGeneratorSelectionWithAnthropic(): void
     {
         $listing = $this->om()->create(UnitSourceTestGeneratorListing::class);

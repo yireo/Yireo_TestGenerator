@@ -86,6 +86,7 @@ PHP,
 namespace YireoFixture\TestGeneratorDemo\Config;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Store\Model\ScopeInterface;
 
 class Config
 {
@@ -96,7 +97,7 @@ class Config
 
     public function getFooBar(): string
     {
-        return (string)$this->scopeConfig->getValue('foo_bar');
+        return (string)$this->scopeConfig->getValue('foo_bar', ScopeInterface::SCOPE_STORE);
     }
 }
 PHP,

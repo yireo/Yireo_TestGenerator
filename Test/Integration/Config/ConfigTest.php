@@ -27,10 +27,10 @@ final class ConfigTest extends TestCase
         $this->assertSame('claude-sonnet-4-5', $config->getAnthropicModel());
     }
 
-    #[ConfigFixture('yireo_test_generator/general/openai_enabled', '1')]
-    #[ConfigFixture('yireo_test_generator/general/openai_model', 'gpt-test')]
-    #[ConfigFixture('yireo_test_generator/general/anthropic_enabled', '1')]
-    #[ConfigFixture('yireo_test_generator/general/anthropic_model', 'claude-test')]
+    #[ConfigFixture('yireo_test_generator/general/openai_enabled', '1', 'store', 'default')]
+    #[ConfigFixture('yireo_test_generator/general/openai_model', 'gpt-test', 'store', 'default')]
+    #[ConfigFixture('yireo_test_generator/general/anthropic_enabled', '1', 'store', 'default')]
+    #[ConfigFixture('yireo_test_generator/general/anthropic_model', 'claude-test', 'store', 'default')]
     public function testConfiguredValues(): void
     {
         $config = $this->om()->create(Config::class);
