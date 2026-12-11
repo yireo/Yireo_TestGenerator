@@ -115,9 +115,22 @@ export const field = (page: Page, name: string) => page.locator('#' + FIELD_PREF
 export const fieldRow = (page: Page, name: string) => page.locator('#row_' + FIELD_PREFIX + name);
 
 /**
+ * Wait until RequireJS bound the save button to the form, because an earlier click does not submit anything
+ */
+export async function waitForSaveButton(page: Page) {
+    await page.waitForFunction(() => {
+        const jQuery = (window as any).jQuery;
+        return !!jQuery
+            && !!jQuery('#save').data('ui-button')
+            && !!jQuery('#config-edit-form').data('mage-form');
+    }, undefined, {timeout: 30000});
+}
+
+/**
  * Save the configuration and wait for the page that the save action redirects to
  */
 export async function saveConfig(page: Page) {
+    await waitForSaveButton(page);
     const saveResponse = page.waitForResponse(response =>
         response.url().includes('/system_config/save') && response.request().method() === 'POST'
     );
